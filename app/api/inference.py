@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 from PIL import Image
-from torchvision import transforms
 
 import torch
 from app.training.model import WhatdogResNet18
+from app.transforms import build_eval_transform
 
 class PyTorchInference():
     def __init__(self, checkpoint_path: Path, class_names_path: Path) -> None:
@@ -19,13 +19,7 @@ class PyTorchInference():
                 f"The loaded model's num_classes ({self.model.hparams.num_classes}) does not match the checkpoint at {class_names_path} ({len(self.class_names)})"
             )
 
-        self.evaluation_transform = transforms.Compose([
-            transforms.Resize(size=(256, 256)),
-            transforms.CenterCrop(224),
-
-            transforms.ToTensor(),
-            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-        ])
+        self.evaluation_transform = build_eval_transform()
 
     def predict(self, image: Image.Image, top_k: int = 3) -> list[dict]:
         image_tensor = self.evaluation_transform(image.convert("RGB")).unsqueeze(0)
