@@ -6,6 +6,7 @@ import torch
 from app.training.model import WhatdogResNet18
 from app.transforms import build_eval_transform
 from abc import ABC, abstractmethod
+import onnxruntime as ort
 
 class Inference(ABC):
     def __init__(self, class_names_path: Path) -> None:
@@ -49,3 +50,14 @@ class PyTorchInference(Inference):
     def _run_logits(self, image_tensor: torch.Tensor) -> torch.Tensor:
         logits = self.model(image_tensor)
         return logits
+
+class ONNXInference(Inference):
+    def __init__(self, onnx_file_path: Path, class_names_path: Path) -> None:
+        super().__init__(class_names_path=class_names_path)
+
+        providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+        self.session = ort.InferenceSession(onnx_file_path, providers=providers)
+
+    def _run_logits(self, image_tensor: torch.Tensor) -> torch.Tensor:
+        (logits,) = self.session.run(["predictions"], {"images": image_tensor.numpy()})
+        return torch.from_numpy(logits)
