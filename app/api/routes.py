@@ -34,5 +34,9 @@ async def _predict(model: Inference, file: UploadFile, top_k: int) -> Prediction
     return PredictionResponse.model_validate({"predictions": predictions})
 
 @router.post("/predict/pytorch", response_model=PredictionResponse)
-async def predict(request: Request, file: UploadFile, top_k: int = Query(default=3, ge=1, le=10)):
+async def predict_pytorch(request: Request, file: UploadFile, top_k: int = Query(default=3, ge=1, le=10)):
     return await _predict(request.app.state.pytorch_inference, file, top_k)
+
+@router.post("/predict/onnx", response_model=PredictionResponse)
+async def predict_onnx(request: Request, file: UploadFile, top_k: int = Query(default=3, ge=1, le=10)):
+    return await _predict(request.app.state.onnx_inference, file, top_k)
