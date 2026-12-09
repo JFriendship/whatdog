@@ -17,14 +17,14 @@ async def lifespan(app: FastAPI):
     if not class_names_path.is_file():
         raise FileNotFoundError(f"class names file not found: {class_names_path}")
     
-    print("LOADING WHATDOG MODEL")
-    app.state.inference = PyTorchInference(checkpoint_path=checkpoint_path, class_names_path=class_names_path)
+    print("LOADING PYTORCH WHATDOG MODEL")
+    app.state.pytorch_inference = PyTorchInference(checkpoint_path=checkpoint_path, class_names_path=class_names_path)
     print("FINISHED LOADING WHATDOG MODEL")
 
     yield
 
-    print("TEARING DOWN WHATDOG MODEL")
-    del app.state.inference
+    print("TEARING DOWN PYTORCH WHATDOG MODEL")
+    del app.state.pytorch_inference
     print("WHATDOG MODEL SUCCESSFULLY TORN DOWN")
 
 app = FastAPI(title="Whatdog API", version="2.0.0", lifespan=lifespan)
