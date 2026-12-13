@@ -5,11 +5,12 @@ from PIL import Image
 import statistics
 import numpy as np
 
-from app.api.inference import PyTorchInference
+from app.api.inference import PyTorchInference, ONNXInference
 
 
 def ranged_type(data_type, min_val, max_val):
     """Provides range value checks for passed datatypes."""
+
     def range_check(arg):
         try:
             val = data_type(arg)
@@ -60,10 +61,9 @@ def main():
             checkpoint_path=args.model_path, class_names_path=args.class_names_path
         )
     else:
-        print(
-            "ONNX inference not yet implemented. Currently only pytorch inference is available."
+        inference = ONNXInference(
+            onnx_file_path=args.model_path, class_names_path=args.class_names_path
         )
-        return  # a temporary catch since ONNX inference has not yet been implemented
 
     print("=== warm CPU predict() latency ===")
     measured_times = []
