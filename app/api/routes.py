@@ -1,14 +1,14 @@
 import io
 from fastapi import APIRouter, Query, Request, UploadFile, HTTPException
 from fastapi.concurrency import run_in_threadpool
+from app.api.inference import Inference
 from app.api.schemas import PredictionResponse
 from PIL import Image, UnidentifiedImageError
 
 router = APIRouter()
 
 
-@router.post("/predict", response_model=PredictionResponse)
-async def predict(request: Request, file: UploadFile, top_k: int = Query(default=3, ge=1, le=10)):
+async def _predict(model: Inference, file: UploadFile, top_k: int) -> PredictionResponse:
     if file.content_type not in {"image/jpeg", "image/png"}:
         raise HTTPException(
             status_code=415,
@@ -26,9 +26,17 @@ async def predict(request: Request, file: UploadFile, top_k: int = Query(default
         )
     
     predictions = await run_in_threadpool(
-        request.app.state.inference.predict,
+        model.predict,
         image,
         top_k,
     )
 
-    return {"predictions": predictions}
+    return PredictionResponse.model_validate({"predictions": predictions})
+
+@router.post("/predict/pytorch", response_model=PredictionResponse)
+async def predict_pytorch(request: Request, file: UploadFile, top_k: int = Query(default=3, ge=1, le=10)):
+    return await _predict(request.app.state.pytorch_inference, file, top_k)
+
+@router.post("/predict/onnx", response_model=PredictionResponse)
+async def predict_onnx(request: Request, file: UploadFile, top_k: int = Query(default=3, ge=1, le=10)):
+    return await _predict(request.app.state.onnx_inference, file, top_k)

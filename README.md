@@ -105,6 +105,7 @@ The API loads a Lightning checkpoint and its matching class-name file at startup
 ```bash
 export CHECKPOINT_PATH="app/training/artifacts/checkpoints/last.ckpt"
 export CLASS_NAMES_PATH="app/training/artifacts/class_names.json"
+export ONNX_PATH="path/to/saved/onnx/file.onnx"
 
 uvicorn app.api.main:app --reload
 ```

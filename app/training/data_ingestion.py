@@ -10,6 +10,8 @@ import torch
 from torchvision import transforms
 from torch.utils.data import DataLoader, Subset
 
+from app.transforms import build_eval_transform
+
 # Helper aliases and annotations for type hints
 PathType = str | os.PathLike[str]
 ImageTransform = Callable[[Image.Image], Image.Image | torch.Tensor]
@@ -160,13 +162,7 @@ class WhatdogDataModule(L.LightningDataModule):
         ])
 
         # The test_val transform will be used for the test dataset and the validation dataset
-        self.test_val_transform = transforms.Compose([
-            transforms.Resize(size=(256, 256)),
-            transforms.CenterCrop(224),
-
-            transforms.ToTensor(),
-            self.normalize
-        ])
+        self.test_val_transform = build_eval_transform()
 
     def setup(self, stage: str | None = None) -> None:
         # Load dataset
